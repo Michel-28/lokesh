@@ -13,7 +13,6 @@ import {z} from 'genkit';
 
 const AnswerQuestionInputSchema = z.object({
   question: z.string().describe('The academic question to be answered.'),
-  isTeacherMode: z.boolean().describe('Whether to provide a detailed, teacher-like explanation.'),
 });
 export type AnswerQuestionInput = z.infer<typeof AnswerQuestionInputSchema>;
 
@@ -31,11 +30,7 @@ const answerQuestionPrompt = ai.definePrompt({
   input: {schema: AnswerQuestionInputSchema},
   output: {schema: AnswerQuestionOutputSchema},
   prompt: `
-  {{#if isTeacherMode}}
-  You are an expert teacher explaining a concept to a student who is a beginner. Provide a detailed, step-by-step explanation for the following question. Use analogies and simple terms where possible.
-  {{else}}
   You are an AI chatbot designed to answer academic questions. Provide a clear and concise answer to the following question.
-  {{/if}}
   
   Question: {{{question}}}`,
 });

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Bot, BookOpen, FileQuestion, FileText, LayoutDashboard, Mic, ClipboardList, Code, Video } from "lucide-react";
+import { Bot, BookOpen, FileQuestion, FileText, LayoutDashboard, Mic, ClipboardList, Code, GraduationCap } from "lucide-react";
 
 import {
   SidebarProvider,
@@ -24,6 +24,7 @@ const menuItems = [
   { href: "/resume", label: "Resume", icon: FileText },
   { href: "/resources", label: "Resources", icon: BookOpen },
   { href: "/coding-practice", label: "Coding Practice", icon: Code },
+  { href: "/ai-tutor", label: "AI Tutor", icon: GraduationCap },
   { href: "/ai-bot", label: "AI Bot", icon: Bot },
 ];
 
@@ -38,7 +39,7 @@ export function MainNav({ children }: { children: React.ReactNode }) {
             <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-primary-foreground">
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5"><path d="m12 18.5-3-1.5v-5l3 1.5 3-1.5v5Z"/><path d="m21 10-9-4.5L3 10l9 4.5Z"/><path d="M3 10v8l9 4.5 9-4.5v-8"/></svg>
             </div>
-            <h1 className="text-xl font-semibold font-headline tracking-tighter">EduPilot</h1>
+            <h1 className="text-xl font-semibold font-headline tracking-tighter">EduPilot AI</h1>
           </Link>
           <SidebarTrigger className="hidden md:flex" />
         </SidebarHeader>

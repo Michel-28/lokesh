@@ -4,7 +4,7 @@ import { MainNav } from '@/components/layout/main-nav';
 import { Toaster } from '@/components/ui/toaster';
 
 export const metadata: Metadata = {
-  title: 'EduPilot',
+  title: 'EduPilot AI',
   description: "An all-in-one solution for students' academic and career needs.",
 };
 

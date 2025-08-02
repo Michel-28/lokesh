@@ -1,5 +1,5 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Bot, BookOpen, FileQuestion, FileText, Mic, ClipboardList, Code } from 'lucide-react';
+import { Bot, BookOpen, FileQuestion, FileText, Mic, ClipboardList, Code, GraduationCap } from 'lucide-react';
 import Link from 'next/link';
 
 const features = [
@@ -43,6 +43,12 @@ const features = [
     icon: BookOpen,
     href: '/resources',
     color: 'text-orange-500',
+  },
+  {
+    title: 'AI Tutor',
+    description: 'Get in-depth explanations, summaries, and quizzes on any topic.',
+    icon: GraduationCap,
+    href: '/ai-tutor',
   },
   {
     title: 'Ask the AI Bot',
