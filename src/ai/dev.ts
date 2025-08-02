@@ -8,3 +8,4 @@ import '@/ai/flows/ai-resource-finder.ts';
 import '@/ai/flows/ai-quiz-generator.ts';
 import '@/ai/flows/ai-coding-practice.ts';
 import '@/ai/flows/ai-tts.ts';
+import '@/ai/flows/ai-resume-analyzer.ts';
