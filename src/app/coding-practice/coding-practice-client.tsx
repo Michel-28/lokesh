@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
-import { Loader2, Wand2, Bot, Code } from 'lucide-react';
+import { Loader2, Wand2, Bot, Code, CheckCircle, XCircle } from 'lucide-react';
 import {
   getCodingPracticeChallenge,
   CodingPracticeChallenge,
@@ -14,6 +14,7 @@ import {
 } from '@/ai/flows/ai-coding-practice';
 import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
+import { cn } from '@/lib/utils';
 
 const languages = ['JavaScript', 'Python', 'Java', 'C++', 'Go'];
 const difficulties = ['Beginner', 'Intermediate', 'Advanced'];
@@ -157,7 +158,7 @@ export function CodingPracticeClient() {
 
       <Card>
         <CardHeader>
-          <CardTitle className="font-headline">AI Feedback & Output</CardTitle>
+          <CardTitle className="font-headline">AI Evaluation</CardTitle>
           <CardDescription>Your code evaluation will appear here.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">
@@ -171,9 +172,17 @@ export function CodingPracticeClient() {
           {evaluation ? (
             <div className="space-y-6">
               <div>
-                <h3 className="font-semibold mb-2">Feedback</h3>
-                <div className="prose prose-sm dark:prose-invert max-w-none p-4 bg-muted rounded-md">
-                    {evaluation.feedback.split('\n').map((p, i) => <p key={i}>{p}</p>)}
+                <h3 className="font-semibold mb-2">Result</h3>
+                <div className={cn("flex items-center gap-2 rounded-md p-3", evaluation.isCorrect ? 'bg-green-100 dark:bg-green-900/30' : 'bg-red-100 dark:bg-red-900/30')}>
+                    {evaluation.isCorrect ? <CheckCircle className="h-5 w-5 text-green-600 dark:text-green-400"/> : <XCircle className="h-5 w-5 text-red-600 dark:text-red-400" />}
+                    <div>
+                        <p className={cn("font-semibold", evaluation.isCorrect ? 'text-green-800 dark:text-green-300' : 'text-red-800 dark:text-red-300')}>
+                            {evaluation.isCorrect ? 'Correct' : 'Incorrect'}
+                        </p>
+                        <p className={cn("text-sm", evaluation.isCorrect ? 'text-green-700 dark:text-green-400' : 'text-red-700 dark:text-red-400')}>
+                            {evaluation.explanation}
+                        </p>
+                    </div>
                 </div>
               </div>
               <div>

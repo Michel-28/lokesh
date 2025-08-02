@@ -65,7 +65,8 @@ const CodeEvaluationInputSchema = z.object({
 export type CodeEvaluationInput = z.infer<typeof CodeEvaluationInputSchema>;
 
 const CodeEvaluationOutputSchema = z.object({
-    feedback: z.string().describe('Constructive feedback on the user\'s code. This should cover correctness, efficiency, and style.'),
+    isCorrect: z.boolean().describe('Whether the user\'s code correctly solves the problem. True for correct, false for wrong.'),
+    explanation: z.string().describe('A brief, one-sentence explanation of why the code is correct or wrong.'),
     output: z.string().describe('The simulated output of the code if it were run. Mention that this is a simulation.'),
 });
 export type CodeEvaluationOutput = z.infer<typeof CodeEvaluationOutputSchema>;
@@ -82,7 +83,7 @@ const codeEvaluatorFlow = ai.defineFlow({
     outputSchema: CodeEvaluationOutputSchema,
 }, async (input) => {
     const { output } = await ai.generate({
-        prompt: `You are a programming expert and code reviewer. The user was given the following challenge in ${input.language}:
+        prompt: `You are a programming expert. The user was given the following challenge in ${input.language}:
 ---
 ${input.question}
 ---
@@ -92,8 +93,10 @@ Here is the user's code solution:
 ${input.code}
 ---
 
-Please evaluate the code. Provide constructive feedback on correctness, code quality, style, and potential improvements. 
-Also, provide a simulated output as if the code were executed with a sample test case. Make it clear that the output is a simulation.`,
+Please evaluate the code. 
+1. Determine if the solution is correct or wrong. Set the 'isCorrect' field accordingly.
+2. Provide a single-sentence explanation for your decision in the 'explanation' field.
+3. Provide a simulated output as if the code were executed with a sample test case. Make it clear that the output is a simulation. Do not provide detailed feedback on style or efficiency.`,
         output: {
             schema: CodeEvaluationOutputSchema,
         },
