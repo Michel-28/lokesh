@@ -43,7 +43,7 @@ Difficulty: ${input.difficulty}
 
 Provide a title, a clear problem statement, and some boilerplate code to help the user get started.
 
-- If the difficulty is 'Beginner', generate a challenge focused on a fundamental, introductory topic suitable for someone just starting with the language (e.g., variables, data types, basic operators, simple control flow). The challenges should feel like they are part of a topic-by-topic curriculum.
+- If the difficulty is 'Beginner', generate a very simple challenge suitable for an absolute beginner. The challenges must follow a structured, topic-by-topic curriculum, starting with a "Hello, World!" type of problem. After that, subsequent challenges should cover topics like variables, data types, basic operators, and then simple control flow like loops and conditionals. Make the first challenge extremely simple.
 - If the difficulty is 'Intermediate' or 'Advanced', the question should be a classic computer science problem appropriate for the specified language and difficulty level.
 
 Do not include the solution in the boilerplate code, but you can include function/method stubs.
