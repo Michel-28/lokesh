@@ -5,19 +5,19 @@
  *
  * - getCodingPracticeChallenge - A function that generates a coding challenge and evaluates the user's solution.
  * - CodingPracticeInput - The input type for the getCodingPracticeChallenge function.
- * - CodingPracticeOutput - The return type for the getCodingPracticeChallenge function.
+ * - CodingPracticeChallenge - The return type for the getCodingPracticeChallenge function.
  */
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 
-export const CodingPracticeInputSchema = z.object({
+const CodingPracticeInputSchema = z.object({
   language: z.string().describe('The programming language for the challenge.'),
   difficulty: z.enum(['Beginner', 'Intermediate', 'Advanced']).describe('The difficulty of the challenge'),
 });
 export type CodingPracticeInput = z.infer<typeof CodingPracticeInputSchema>;
 
-export const CodingPracticeChallengeSchema = z.object({
+const CodingPracticeChallengeSchema = z.object({
   title: z.string().describe('A short, descriptive title for the challenge.'),
   question: z.string().describe('The programming challenge question or problem statement.'),
   boilerplate: z.string().describe('Boilerplate code for the user to start with.'),
@@ -54,14 +54,14 @@ Do not include the solution in the boilerplate code, but you can include functio
 );
 
 
-export const CodeEvaluationInputSchema = z.object({
+const CodeEvaluationInputSchema = z.object({
     language: z.string().describe('The programming language of the code.'),
     question: z.string().describe('The original question or problem statement.'),
     code: z.string().describe('The user\'s code solution.'),
 });
 export type CodeEvaluationInput = z.infer<typeof CodeEvaluationInputSchema>;
 
-export const CodeEvaluationOutputSchema = z.object({
+const CodeEvaluationOutputSchema = z.object({
     feedback: z.string().describe('Constructive feedback on the user\'s code. This should cover correctness, efficiency, and style.'),
     output: z.string().describe('The simulated output of the code if it were run. Mention that this is a simulation.'),
 });
