@@ -8,6 +8,8 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Bot, Loader2, Send, User } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
+import { Switch } from '@/components/ui/switch';
+import { Label } from '@/components/ui/label';
 
 type Message = {
   role: 'user' | 'assistant';
@@ -18,6 +20,7 @@ export function AiBotClient() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const [isTeacherMode, setIsTeacherMode] = useState(false);
   const scrollAreaRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -39,7 +42,7 @@ export function AiBotClient() {
     setIsLoading(true);
 
     try {
-      const result = await answerQuestion({ question: input });
+      const result = await answerQuestion({ question: input, isTeacherMode });
       const assistantMessage: Message = { role: 'assistant', content: result.answer };
       setMessages((prev) => [...prev, assistantMessage]);
     } catch (error) {
@@ -53,6 +56,15 @@ export function AiBotClient() {
   return (
     <Card className="flex-1 flex flex-col">
       <CardContent className="flex-1 flex flex-col p-4 space-y-4">
+        <div className="flex items-center space-x-2 mb-2">
+            <Switch
+                id="teacher-mode"
+                checked={isTeacherMode}
+                onCheckedChange={setIsTeacherMode}
+                disabled={isLoading}
+            />
+            <Label htmlFor="teacher-mode">Teacher Mode (Detailed Explanations)</Label>
+        </div>
         <ScrollArea className="flex-1 pr-4" ref={scrollAreaRef}>
           <div className="space-y-4">
             {messages.length === 0 && (
