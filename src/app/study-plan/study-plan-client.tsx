@@ -11,6 +11,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Progress } from '@/components/ui/progress';
 import { Loader2, BookOpen, CalendarDays } from 'lucide-react';
 import { Label } from '@/components/ui/label';
+import { Slider } from '@/components/ui/slider';
 
 type PlanItem = StudyPlanOutput['plan'][0] & {
   completedSubtopics: boolean[];
@@ -23,7 +24,7 @@ type StoredStudyPlan = {
 
 export function StudyPlanClient() {
   const [subject, setSubject] = useState('');
-  const [duration, setDuration] = useState('2 weeks');
+  const [durationInDays, setDurationInDays] = useState(14);
   const [hoursPerDay, setHoursPerDay] = useState('2');
   const [plan, setPlan] = useState<PlanItem[]>([]);
   const [isLoading, setIsLoading] = useState(false);
@@ -56,7 +57,7 @@ export function StudyPlanClient() {
 
   const handleGeneratePlan = async () => {
     const dailyHours = parseFloat(hoursPerDay);
-    if (!subject || !duration || isNaN(dailyHours) || dailyHours <= 0) {
+    if (!subject || !durationInDays || isNaN(dailyHours) || dailyHours <= 0) {
         // You might want to add some user-facing validation feedback here
         return;
     };
@@ -64,7 +65,7 @@ export function StudyPlanClient() {
     setPlan([]);
     setProgress(0);
     try {
-      const result = await getStudyPlan({ subject, duration, hoursPerDay: dailyHours });
+      const result = await getStudyPlan({ subject, durationInDays, hoursPerDay: dailyHours });
       const initializedPlan = result.plan.map(p => ({
         ...p,
         completedSubtopics: Array(p.subtopics.length).fill(false),
@@ -130,15 +131,17 @@ export function StudyPlanClient() {
                         onChange={(e) => setSubject(e.target.value)}
                     />
                 </div>
-                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
                     <div className="space-y-2">
-                        <Label htmlFor="duration">Duration</Label>
-                         <Input
+                        <Label htmlFor="duration">Duration: {durationInDays} day{durationInDays > 1 ? 's' : ''}</Label>
+                         <Slider
                             id="duration"
-                            placeholder="e.g., 2 weeks"
-                            value={duration}
-                            onChange={(e) => setDuration(e.target.value)}
-                        />
+                            min={1}
+                            max={60}
+                            step={1}
+                            value={[durationInDays]}
+                            onValueChange={(value) => setDurationInDays(value[0])}
+                         />
                     </div>
                      <div className="space-y-2">
                         <Label htmlFor="hoursPerDay">Hours per Day</Label>
@@ -148,11 +151,12 @@ export function StudyPlanClient() {
                             placeholder="e.g., 2"
                             value={hoursPerDay}
                             onChange={(e) => setHoursPerDay(e.target.value)}
+                            min="1"
                         />
                     </div>
                 </div>
 
-                <Button onClick={handleGeneratePlan} disabled={isLoading || !subject || !duration || !hoursPerDay}>
+                <Button onClick={handleGeneratePlan} disabled={isLoading || !subject || !hoursPerDay}>
                 {isLoading ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
                 ) : (
