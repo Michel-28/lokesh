@@ -6,9 +6,8 @@ import { textToSpeech } from '@/ai/flows/ai-tts';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Textarea } from '@/components/ui/textarea';
-import { Loader2, Sparkles, AlertTriangle, Mic, MicOff, Video, VideoOff } from 'lucide-react';
+import { Loader2, Sparkles, AlertTriangle, Video, VideoOff } from 'lucide-react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { useToast } from '@/hooks/use-toast';
 
 const interviewQuestions = [
@@ -36,6 +35,16 @@ export function VideoInterviewClient() {
 
   useEffect(() => {
     const getCameraPermission = async () => {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        console.error('Camera not supported on this browser.');
+        setHasCameraPermission(false);
+        toast({
+            variant: 'destructive',
+            title: 'Camera Not Supported',
+            description: 'Your browser does not support video features.',
+        });
+        return;
+      }
       try {
         const stream = await navigator.mediaDevices.getUserMedia({ video: true });
         if (videoRef.current) {
@@ -53,13 +62,23 @@ export function VideoInterviewClient() {
       }
     };
     getCameraPermission();
+
+    return () => {
+        if (videoRef.current && videoRef.current.srcObject) {
+            const stream = videoRef.current.srcObject as MediaStream;
+            stream.getTracks().forEach(track => track.stop());
+        }
+    }
   }, [toast]);
 
   const toggleCamera = () => {
     if (videoRef.current && videoRef.current.srcObject) {
       const stream = videoRef.current.srcObject as MediaStream;
-      stream.getTracks().forEach(track => track.enabled = !isCameraOn);
-      setIsCameraOn(!isCameraOn);
+      const videoTrack = stream.getVideoTracks()[0];
+      if (videoTrack) {
+        videoTrack.enabled = !isCameraOn;
+        setIsCameraOn(!isCameraOn);
+      }
     }
   };
 
@@ -107,17 +126,23 @@ export function VideoInterviewClient() {
             </CardHeader>
             <CardContent>
                 <div className="relative aspect-video bg-muted rounded-md overflow-hidden">
-                    <video ref={videoRef} className="w-full h-full object-cover" autoPlay muted />
+                    <video ref={videoRef} className="w-full h-full object-cover" autoPlay muted playsInline />
                     {hasCameraPermission === false && (
                          <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/50 text-white p-4">
                             <AlertTriangle className="h-8 w-8 mb-2" />
-                            <p className="text-center font-semibold">Camera access is required.</p>
+                            <p className="text-center font-semibold">Camera access denied.</p>
                             <p className="text-center text-sm">Please allow camera permissions in your browser.</p>
+                         </div>
+                    )}
+                     {hasCameraPermission === null && (
+                         <div className="absolute inset-0 flex flex-col items-center justify-center bg-muted">
+                            <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+                            <p className="mt-2">Starting camera...</p>
                          </div>
                     )}
                 </div>
                  <div className="mt-4 flex justify-center gap-2">
-                    <Button onClick={toggleCamera} variant="outline" size="icon" disabled={hasCameraPermission === false}>
+                    <Button onClick={toggleCamera} variant="outline" size="icon" disabled={!hasCameraPermission}>
                         {isCameraOn ? <Video /> : <VideoOff />}
                     </Button>
                 </div>
