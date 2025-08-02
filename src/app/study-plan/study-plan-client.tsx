@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import { getStudyPlan, StudyPlanOutput } from '@/ai/flows/ai-study-plan';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -24,6 +25,7 @@ export function StudyPlanClient() {
   const [plan, setPlan] = useState<PlanItem[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [progress, setProgress] = useState(0);
+  const router = useRouter();
 
   useEffect(() => {
     try {
@@ -90,8 +92,7 @@ export function StudyPlanClient() {
   };
   
   const handleGetMaterials = (topic: string) => {
-    const query = encodeURIComponent(`study materials for ${topic}`);
-    window.open(`https://www.google.com/search?q=${query}`, '_blank');
+    router.push(`/resources?topic=${encodeURIComponent(topic)}`);
   };
   
   const handleResetPlan = () => {
@@ -107,7 +108,7 @@ export function StudyPlanClient() {
 
   return (
     <div className="space-y-6">
-      {!plan.length && (
+      {!plan.length && !isLoading && (
         <Card>
             <CardHeader>
             <CardTitle className="font-headline">Generate Your Study Plan</CardTitle>
@@ -185,6 +186,7 @@ export function StudyPlanClient() {
       {isLoading && (
         <div className="flex justify-center items-center py-10">
             <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+            <p className="ml-4 text-muted-foreground">Generating your plan...</p>
         </div>
       )}
     </div>

@@ -1,6 +1,7 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { useSearchParams, useRouter } from 'next/navigation';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -9,16 +10,29 @@ import { findResources, ResourceFinderOutput } from '@/ai/flows/ai-resource-find
 import Link from 'next/link';
 
 export default function ResourcesPage() {
+    const searchParams = useSearchParams();
+    const router = useRouter();
     const [searchQuery, setSearchQuery] = useState('');
     const [isLoading, setIsLoading] = useState(false);
     const [searchResults, setSearchResults] = useState<ResourceFinderOutput | null>(null);
 
-    const handleSearch = async () => {
-        if (!searchQuery) return;
+    useEffect(() => {
+        const topicFromParams = searchParams.get('topic');
+        if (topicFromParams) {
+            setSearchQuery(topicFromParams);
+            handleSearch(topicFromParams);
+            // Clean the URL
+            router.replace('/resources', undefined);
+        }
+    }, [searchParams]);
+
+    const handleSearch = async (query?: string) => {
+        const currentQuery = typeof query === 'string' ? query : searchQuery;
+        if (!currentQuery) return;
         setIsLoading(true);
         setSearchResults(null);
         try {
-            const results = await findResources({ query: searchQuery });
+            const results = await findResources({ query: currentQuery });
             setSearchResults(results);
         } catch (error) {
             console.error("Failed to fetch resources:", error);
@@ -40,7 +54,7 @@ export default function ResourcesPage() {
         <CardHeader>
           <CardTitle className="font-headline">Search for Resources</CardTitle>
           <CardDescription>
-            Find e-books and video tutorials for any subject.
+            Enter a topic to find relevant e-books and video tutorials.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -53,7 +67,7 @@ export default function ResourcesPage() {
               onChange={(e) => setSearchQuery(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
             />
-            <Button onClick={handleSearch} disabled={!searchQuery || isLoading}>
+            <Button onClick={() => handleSearch()} disabled={!searchQuery || isLoading}>
               {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Search className="mr-2 h-4 w-4" />}
                Search
             </Button>
@@ -75,13 +89,13 @@ export default function ResourcesPage() {
                     <CardTitle className="font-headline flex items-center gap-2"><Book className="h-6 w-6" /> E-Books & PDFs</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-3">
-                    {searchResults.ebooks.map((ebook, index) => (
+                    {searchResults.ebooks.length > 0 ? searchResults.ebooks.map((ebook, index) => (
                         <Link href={ebook.url} target="_blank" rel="noopener noreferrer" key={`ebook-${index}`} className="flex items-center gap-3 p-2 rounded-md hover:bg-muted transition-colors group">
                            <File className="h-5 w-5 text-muted-foreground" />
                            <span className="flex-1 text-sm font-medium">{ebook.title}</span>
                            <ExternalLink className="h-4 w-4 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
                         </Link>
-                    ))}
+                    )) : <p className="text-sm text-muted-foreground">No e-books found for this topic.</p>}
                 </CardContent>
             </Card>
             <Card>
@@ -89,13 +103,13 @@ export default function ResourcesPage() {
                     <CardTitle className="font-headline flex items-center gap-2"><Youtube className="h-6 w-6" /> YouTube Tutorials</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-3">
-                    {searchResults.youtubeTutorials.map((video, index) => (
+                    {searchResults.youtubeTutorials.length > 0 ? searchResults.youtubeTutorials.map((video, index) => (
                         <Link href={video.url} target="_blank" rel="noopener noreferrer" key={`video-${index}`} className="flex items-center gap-3 p-2 rounded-md hover:bg-muted transition-colors group">
                            <Video className="h-5 w-5 text-muted-foreground" />
                            <span className="flex-1 text-sm font-medium">{video.title}</span>
                            <ExternalLink className="h-4 w-4 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
                         </Link>
-                    ))}
+                    )) : <p className="text-sm text-muted-foreground">No YouTube tutorials found for this topic.</p>}
                 </CardContent>
             </Card>
         </div>
