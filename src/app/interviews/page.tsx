@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { ArrowRight, Mic, Video } from 'lucide-react';
+import { ArrowRight, Mic, Headphones } from 'lucide-react';
 
 export default function InterviewsPage() {
   return (
@@ -35,9 +35,9 @@ export default function InterviewsPage() {
 
         <Card className="flex flex-col">
           <CardHeader>
-            <CardTitle className="font-headline flex items-center gap-3"><Video /> Video & Audio Practice</CardTitle>
+            <CardTitle className="font-headline flex items-center gap-3"><Headphones /> Audio Practice</CardTitle>
             <CardDescription>
-              Practice your delivery in front of a camera. Get AI feedback on your answer, delivered via audio, to simulate a real interview scenario.
+              Practice your delivery by getting AI feedback on your answer, delivered via audio, to simulate a real interview scenario.
             </CardDescription>
           </CardHeader>
            <CardContent className="flex-grow">
@@ -46,7 +46,7 @@ export default function InterviewsPage() {
           <CardContent>
              <Button asChild>
               <Link href="/interviews/practice">
-                Start Video Practice <ArrowRight className="ml-2" />
+                Start Audio Practice <ArrowRight className="ml-2" />
               </Link>
             </Button>
           </CardContent>

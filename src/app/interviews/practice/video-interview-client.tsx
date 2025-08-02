@@ -6,10 +6,9 @@ import { textToSpeech } from '@/ai/flows/ai-tts';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Textarea } from '@/components/ui/textarea';
-import { Loader2, Sparkles, Video, VideoOff } from 'lucide-react';
+import { Loader2, Sparkles, Headphones } from 'lucide-react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
 const interviewQuestions = [
   'Tell me about yourself.',
@@ -21,62 +20,16 @@ const interviewQuestions = [
   'What are React Hooks?',
 ];
 
-export function VideoInterviewClient() {
+export function AudioInterviewClient() {
   const [selectedQuestion, setSelectedQuestion] = useState('');
   const [answer, setAnswer] = useState('');
   const [feedback, setFeedback] = useState('');
   const [audioFeedback, setAudioFeedback] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
-  const [isCameraOn, setIsCameraOn] = useState(true);
-  const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(null);
   
-  const videoRef = useRef<HTMLVideoElement>(null);
   const audioRef = useRef<HTMLAudioElement>(null);
   const { toast } = useToast();
 
-  useEffect(() => {
-    const getCameraPermission = async () => {
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        console.error('Camera not supported on this browser.');
-        setHasCameraPermission(false);
-        toast({
-            variant: 'destructive',
-            title: 'Camera Not Supported',
-            description: 'Your browser does not support video features.',
-        });
-        return;
-      }
-      try {
-        const stream = await navigator.mediaDevices.getUserMedia({ video: true });
-        setHasCameraPermission(true);
-        if (videoRef.current) {
-          videoRef.current.srcObject = stream;
-        }
-      } catch (error) {
-        console.error('Error accessing camera:', error);
-        setHasCameraPermission(false);
-      }
-    };
-    getCameraPermission();
-
-    return () => {
-        if (videoRef.current && videoRef.current.srcObject) {
-            const stream = videoRef.current.srcObject as MediaStream;
-            stream.getTracks().forEach(track => track.stop());
-        }
-    }
-  }, [toast]);
-
-  const toggleCamera = () => {
-    if (videoRef.current && videoRef.current.srcObject) {
-      const stream = videoRef.current.srcObject as MediaStream;
-      const videoTrack = stream.getVideoTracks()[0];
-      if (videoTrack) {
-        videoTrack.enabled = !isCameraOn;
-        setIsCameraOn(!isCameraOn);
-      }
-    }
-  };
 
   const handleGetFeedback = async () => {
     if (!answer || !selectedQuestion) return;
@@ -115,37 +68,6 @@ export function VideoInterviewClient() {
   return (
     <div className="grid gap-8 md:grid-cols-2">
       <div className="space-y-4">
-        <Card>
-            <CardHeader>
-                <CardTitle className="font-headline">Your Video</CardTitle>
-                <CardDescription>Look at the camera and practice your answer.</CardDescription>
-            </CardHeader>
-            <CardContent>
-                <div className="relative aspect-video bg-muted rounded-md overflow-hidden flex items-center justify-center">
-                    <video ref={videoRef} className="w-full h-full object-cover" autoPlay muted playsInline />
-                    {hasCameraPermission === null && (
-                         <div className="absolute inset-0 flex flex-col items-center justify-center bg-muted">
-                            <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
-                            <p className="mt-2 text-sm text-muted-foreground">Requesting camera access...</p>
-                         </div>
-                    )}
-                </div>
-                 {hasCameraPermission === false && (
-                    <Alert variant="destructive" className="mt-4">
-                      <AlertTitle>Camera Access Denied</AlertTitle>
-                      <AlertDescription>
-                        Please enable camera permissions in your browser settings to use this feature.
-                      </AlertDescription>
-                    </Alert>
-                  )}
-                 <div className="mt-4 flex justify-center gap-2">
-                    <Button onClick={toggleCamera} variant="outline" size="icon" disabled={!hasCameraPermission}>
-                        {isCameraOn ? <Video /> : <VideoOff />}
-                    </Button>
-                </div>
-            </CardContent>
-        </Card>
-        
         <Card>
             <CardHeader>
                 <CardTitle className="font-headline">Select a Question</CardTitle>
@@ -197,6 +119,7 @@ export function VideoInterviewClient() {
             )}
             {!isLoading && !feedback && (
                 <div className="flex flex-col items-center justify-center h-full text-muted-foreground text-center p-8">
+                    <Headphones className="h-12 w-12 mb-4" />
                     <p>Your feedback will appear here after you submit an answer.</p>
                 </div>
             )}

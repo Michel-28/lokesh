@@ -1,15 +1,15 @@
-import { VideoInterviewClient } from './video-interview-client';
+import { AudioInterviewClient } from './audio-interview-client';
 
-export default function VideoInterviewPage() {
+export default function AudioInterviewPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-bold tracking-tight font-headline">Video Mock Interview</h1>
+        <h1 className="text-3xl font-bold tracking-tight font-headline">Audio Mock Interview</h1>
         <p className="text-muted-foreground">
-          Practice live with your camera and get instant AI-powered audio feedback.
+          Practice and get instant AI-powered audio feedback.
         </p>
       </div>
-      <VideoInterviewClient />
+      <AudioInterviewClient />
     </div>
   );
 }

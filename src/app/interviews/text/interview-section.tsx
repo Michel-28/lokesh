@@ -11,10 +11,8 @@ import {
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Textarea } from '@/components/ui/textarea';
-import { Loader2, Sparkles, Video } from 'lucide-react';
+import { Loader2, Sparkles } from 'lucide-react';
 import { Separator } from '@/components/ui/separator';
-import Link from 'next/link';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
 const interviewQuestions = [
   {
