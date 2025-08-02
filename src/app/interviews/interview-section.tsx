@@ -12,8 +12,9 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Textarea } from '@/components/ui/textarea';
 import { Loader2, Sparkles } from 'lucide-react';
+import { Separator } from '@/components/ui/separator';
 
-const questions = [
+const interviewQuestions = [
   {
     type: 'HR',
     value: 'Tell me about yourself.',
@@ -24,16 +25,27 @@ const questions = [
   },
   {
     type: 'Technical',
-    value: 'Explain the difference between a list and a tuple in Python.',
-  },
-  {
-    type: 'Technical',
     value: 'What is a closure in JavaScript?',
   },
-  {
-    type: 'Technical',
-    value: 'Describe the box model in CSS.',
-  },
+];
+
+const subjectQuestions = [
+    {
+        type: 'Computer Science',
+        value: 'Explain the difference between a list and a tuple in Python.',
+    },
+    {
+        type: 'Computer Science',
+        value: 'What is the time complexity of a binary search algorithm?',
+    },
+    {
+        type: 'Web Development',
+        value: 'Describe the box model in CSS.',
+    },
+    {
+        type: 'Web Development',
+        value: 'What are React Hooks?',
+    }
 ];
 
 export function InterviewSection() {
@@ -60,13 +72,43 @@ export function InterviewSection() {
   return (
     <div className="grid gap-8 md:grid-cols-2">
       <div>
-        <h2 className="text-xl font-semibold mb-4 font-headline">Questions</h2>
+        <h2 className="text-xl font-semibold mb-4 font-headline">Interview Questions</h2>
         <Accordion type="single" collapsible className="w-full">
-          {questions.map((q, index) => (
+          {interviewQuestions.map((q, index) => (
             <AccordionItem value={`item-${index}`} key={index}>
               <AccordionTrigger>{q.value}</AccordionTrigger>
               <AccordionContent>
                 <div className="space-y-4">
+                  <p className="text-sm text-muted-foreground">Category: {q.type}</p>
+                  <Textarea
+                    placeholder="Type your answer here..."
+                    className="min-h-[150px]"
+                    onChange={(e) => setAnswer(e.target.value)}
+                  />
+                  <Button onClick={() => handleGetFeedback(q.value)} disabled={isLoading}>
+                    {isLoading && currentQuestion === q.value ? (
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    ) : (
+                      <Sparkles className="mr-2 h-4 w-4" />
+                    )}
+                    Get Feedback
+                  </Button>
+                </div>
+              </AccordionContent>
+            </AccordionItem>
+          ))}
+        </Accordion>
+        
+        <Separator className="my-8" />
+
+        <h2 className="text-xl font-semibold mb-4 font-headline">Subject-based Questions</h2>
+        <Accordion type="single" collapsible className="w-full">
+          {subjectQuestions.map((q, index) => (
+            <AccordionItem value={`subject-item-${index}`} key={index}>
+              <AccordionTrigger>{q.value}</AccordionTrigger>
+              <AccordionContent>
+                <div className="space-y-4">
+                    <p className="text-sm text-muted-foreground">Category: {q.type}</p>
                   <Textarea
                     placeholder="Type your answer here..."
                     className="min-h-[150px]"
