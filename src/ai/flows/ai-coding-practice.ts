@@ -42,7 +42,10 @@ Language: ${input.language}
 Difficulty: ${input.difficulty}
 
 Provide a title, a clear problem statement, and some boilerplate code to help the user get started.
-The question should be a classic computer science problem appropriate for the specified language and difficulty level.
+
+- If the difficulty is 'Beginner', generate a challenge focused on a fundamental, introductory topic suitable for someone just starting with the language (e.g., variables, data types, basic operators, simple control flow). The challenges should feel like they are part of a topic-by-topic curriculum.
+- If the difficulty is 'Intermediate' or 'Advanced', the question should be a classic computer science problem appropriate for the specified language and difficulty level.
+
 Do not include the solution in the boilerplate code, but you can include function/method stubs.
 `,
       output: {
