@@ -33,21 +33,31 @@ export function ResumeAnalyzer() {
     const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
         const file = event.target.files?.[0];
         if (file) {
-            if (file.type === 'text/plain') {
-                const reader = new FileReader();
-                reader.onload = (e) => {
-                    const text = e.target?.result as string;
+            // Basic check for text-based files is still a good idea for better user experience.
+            // For this implementation, we will attempt to read any file as text.
+            // For more robust solution, a library to parse docx/pdf would be needed.
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const text = e.target?.result as string;
+                if (text) {
                     setResumeText(text);
                     setFileName(file.name);
-                };
-                reader.readAsText(file);
-            } else {
+                } else {
+                     toast({
+                        variant: 'destructive',
+                        title: 'File Read Error',
+                        description: 'Could not read text from the uploaded file. Please try a different file.',
+                    });
+                }
+            };
+             reader.onerror = () => {
                 toast({
                     variant: 'destructive',
-                    title: 'Invalid File Type',
-                    description: 'Please upload a .txt file.',
+                    title: 'File Read Error',
+                    description: 'Could not read the uploaded file. Please ensure it is a valid text document.',
                 });
-            }
+            };
+            reader.readAsText(file);
         }
     };
 
@@ -102,13 +112,12 @@ export function ResumeAnalyzer() {
                         </Select>
                     </div>
                      <div className="space-y-2">
-                        <Label>Upload Resume (.txt only)</Label>
+                        <Label>Upload Resume</Label>
                         <Input
                             type="file"
                             ref={fileInputRef}
                             onChange={handleFileChange}
                             className="hidden"
-                            accept=".txt"
                             disabled={isLoading}
                         />
                         <Button variant="outline" onClick={handleUploadClick} disabled={isLoading} className="w-full justify-start text-left font-normal">
