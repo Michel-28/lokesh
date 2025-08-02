@@ -4,3 +4,4 @@ config();
 import '@/ai/flows/ai-interview-feedback.ts';
 import '@/ai/flows/ai-question-answering.ts';
 import '@/ai/flows/ai-study-plan.ts';
+import '@/ai/flows/ai-resource-finder.ts';
