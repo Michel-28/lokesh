@@ -101,7 +101,7 @@ export function AudioInterviewClient() {
         <CardHeader>
             <CardTitle className="font-headline">AI Feedback</CardTitle>
             <CardDescription>Listen to the AI's feedback on your performance.</CardDescription>
-        </Header>
+        </CardHeader>
         <CardContent>
             {isLoading && (
                  <div className="flex items-center text-muted-foreground">
