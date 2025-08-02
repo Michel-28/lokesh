@@ -1,5 +1,5 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Bot, BookOpen, FileQuestion, FileText, Mic } from 'lucide-react';
+import { Bot, BookOpen, FileQuestion, FileText, Mic, ClipboardList } from 'lucide-react';
 import Link from 'next/link';
 
 const features = [
@@ -16,6 +16,13 @@ const features = [
     icon: FileQuestion,
     href: '/quizzes',
     color: 'text-green-500',
+  },
+  {
+    title: 'AI Study Planner',
+    description: 'Generate a personalized study plan for any subject.',
+    icon: ClipboardList,
+    href: '/study-plan',
+    color: 'text-yellow-500',
   },
   {
     title: 'Build Your Resume',
