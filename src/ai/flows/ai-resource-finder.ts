@@ -35,9 +35,11 @@ const resourceFinderPrompt = ai.definePrompt({
   name: 'resourceFinderPrompt',
   input: {schema: ResourceFinderInputSchema},
   output: {schema: ResourceFinderOutputSchema},
-  prompt: `You are an expert research assistant. For the given query: {{{query}}}, find 3 to 5 relevant, publicly accessible e-books (preferably PDFs) and 3 to 5 YouTube tutorials. Provide direct links to these resources.
+  prompt: `You are an expert research assistant. For the given query: {{{query}}}, find 3 to 5 relevant, publicly accessible e-books (preferably PDFs) and 3 to 5 YouTube tutorials.
   
   Focus on high-quality, free, and accessible materials that would be suitable for a student. Ensure the URLs are valid and directly lead to the content.
+
+  **Crucially, the resources must be directly related to the user's query: "{{{query}}}". Do not provide resources on other topics.**
   `,
 });
 
