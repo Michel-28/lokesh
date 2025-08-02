@@ -19,12 +19,12 @@ export type StudyPlanInput = z.infer<typeof StudyPlanInputSchema>;
 const StudyPlanOutputSchema = z.object({
   plan: z.array(
     z.object({
-      topic: z.string().describe('The main topic or module title.'),
+      day: z.number().describe('The day number in the study plan, starting from 1.'),
+      topic: z.string().describe('The topic to be studied on this day.'),
       description: z.string().describe('A brief description of the topic.'),
-      duration: z.string().describe('Estimated time to learn this topic, e.g., "2 hours", "3 days".'),
-      subtopics: z.array(z.string()).describe('A list of sub-topics or specific concepts to cover.'),
+      subtopics: z.array(z.string()).describe('A list of specific concepts or tasks for the day.'),
     })
-  ).describe('A structured list of topics for the study plan.'),
+  ).describe('A structured, day-by-day study plan.'),
 });
 export type StudyPlanOutput = z.infer<typeof StudyPlanOutputSchema>;
 
@@ -36,11 +36,12 @@ const studyPlanPrompt = ai.definePrompt({
   name: 'studyPlanPrompt',
   input: {schema: StudyPlanInputSchema},
   output: {schema: StudyPlanOutputSchema},
-  prompt: `You are an expert academic advisor. Create a detailed, structured study plan for the following subject: {{{subject}}}.
+  prompt: `You are an expert academic advisor. Create a detailed, day-by-day study plan for the following subject: {{{subject}}}.
 
-  Break the subject down into logical topics or modules. For each topic, provide a brief description, an estimated duration, and a list of key sub-topics to cover.
+  Break the subject down into a schedule where each day has a specific topic and a set of sub-topics or tasks.
+  For each day, provide a brief description of the topic.
   
-  The plan should be comprehensive and easy to follow for a beginner.
+  The plan should be comprehensive and easy to follow for a beginner, spanning a reasonable number of days (e.g., 7-14 days for a focused topic).
   `,
 });
 

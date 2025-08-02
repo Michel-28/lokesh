@@ -8,7 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Progress } from '@/components/ui/progress';
-import { Loader2, Search, BookOpen } from 'lucide-react';
+import { Loader2, BookOpen, CalendarDays } from 'lucide-react';
 
 type PlanItem = StudyPlanOutput['plan'][0] & {
   completedSubtopics: boolean[];
@@ -102,8 +102,7 @@ export function StudyPlanClient() {
               <AccordionItem value={`item-${planIndex}`} key={planIndex}>
                 <AccordionTrigger>
                     <div className="flex justify-between w-full pr-4 items-center">
-                        <span>{item.topic}</span>
-                        <span className="text-sm text-muted-foreground font-normal">{item.duration}</span>
+                        <span className='flex items-center gap-2'><CalendarDays className="h-5 w-5 text-muted-foreground" /> Day {item.day}: {item.topic}</span>
                     </div>
                 </AccordionTrigger>
                 <AccordionContent>
