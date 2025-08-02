@@ -11,8 +11,10 @@ import {
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Textarea } from '@/components/ui/textarea';
-import { Loader2, Sparkles } from 'lucide-react';
+import { Loader2, Sparkles, Video } from 'lucide-react';
 import { Separator } from '@/components/ui/separator';
+import Link from 'next/link';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
 const interviewQuestions = [
   {
@@ -72,6 +74,17 @@ export function InterviewSection() {
   return (
     <div className="grid gap-8 md:grid-cols-2">
       <div>
+        <Alert className="mb-8">
+            <Video className="h-4 w-4" />
+            <AlertTitle>Try the new Video Mock Interview!</AlertTitle>
+            <AlertDescription>
+                Practice your interview skills with live video and audio feedback.
+                <Button asChild variant="link" className="p-0 h-auto ml-1">
+                    <Link href="/interviews/practice">Go to Practice Session</Link>
+                </Button>
+            </AlertDescription>
+        </Alert>
+
         <h2 className="text-xl font-semibold mb-4 font-headline">Interview Questions</h2>
         <Accordion type="single" collapsible className="w-full">
           {interviewQuestions.map((q, index) => (
