@@ -18,7 +18,7 @@ export type ResourceFinderInput = z.infer<typeof ResourceFinderInputSchema>;
 
 const ResourceSchema = z.object({
   title: z.string().describe('The title of the resource.'),
-  url: z.string().url().describe('The URL link to the resource.'),
+  url: z.string().describe('The URL link to the resource.'),
 });
 
 const ResourceFinderOutputSchema = z.object({
