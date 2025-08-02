@@ -1,6 +1,6 @@
 import { InterviewSection } from './interview-section';
 
-export default function InterviewsPage() {
+export default function TextInterviewPage() {
   return (
     <div className="space-y-6">
       <div>
