@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -16,30 +16,34 @@ export default function ResourcesPage() {
     const [isLoading, setIsLoading] = useState(false);
     const [searchResults, setSearchResults] = useState<ResourceFinderOutput | null>(null);
 
-    useEffect(() => {
-        const topicFromParams = searchParams.get('topic');
-        if (topicFromParams) {
-            setSearchQuery(topicFromParams);
-            handleSearch(topicFromParams);
-            // Clean the URL
-            router.replace('/resources', undefined);
-        }
-    }, [searchParams]);
-
-    const handleSearch = async (query?: string) => {
-        const currentQuery = typeof query === 'string' ? query : searchQuery;
-        if (!currentQuery) return;
+    const handleSearch = useCallback(async (query: string) => {
+        if (!query) return;
         setIsLoading(true);
         setSearchResults(null);
         try {
-            const results = await findResources({ query: currentQuery });
+            const results = await findResources({ query });
             setSearchResults(results);
         } catch (error) {
             console.error("Failed to fetch resources:", error);
             // Optionally, show an error message to the user
         }
         setIsLoading(false);
-      };
+    }, []);
+
+    useEffect(() => {
+        const topicFromParams = searchParams.get('topic');
+        if (topicFromParams) {
+            setSearchQuery(topicFromParams);
+            handleSearch(topicFromParams);
+            // Clean the URL to avoid re-triggering on refresh
+            router.replace('/resources', undefined);
+        }
+    }, [searchParams, handleSearch, router]);
+    
+    const handleManualSearch = () => {
+        handleSearch(searchQuery);
+    }
+
 
   return (
     <div className="space-y-8">
@@ -65,9 +69,9 @@ export default function ResourcesPage() {
               placeholder="e.g., Data Structures, Machine Learning"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
+              onKeyDown={(e) => e.key === 'Enter' && handleManualSearch()}
             />
-            <Button onClick={() => handleSearch()} disabled={!searchQuery || isLoading}>
+            <Button onClick={handleManualSearch} disabled={!searchQuery || isLoading}>
               {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Search className="mr-2 h-4 w-4" />}
                Search
             </Button>
