@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { getStudyPlan, StudyPlanOutput } from '@/ai/flows/ai-study-plan';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -14,11 +14,40 @@ type PlanItem = StudyPlanOutput['plan'][0] & {
   completedSubtopics: boolean[];
 };
 
+type StoredStudyPlan = {
+  subject: string;
+  plan: PlanItem[];
+}
+
 export function StudyPlanClient() {
   const [subject, setSubject] = useState('');
   const [plan, setPlan] = useState<PlanItem[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [progress, setProgress] = useState(0);
+
+  useEffect(() => {
+    try {
+      const storedData = localStorage.getItem('studyPlan');
+      if (storedData) {
+        const { subject: storedSubject, plan: storedPlan }: StoredStudyPlan = JSON.parse(storedData);
+        setSubject(storedSubject);
+        setPlan(storedPlan);
+        updateProgress(storedPlan);
+      }
+    } catch (error) {
+        console.error("Failed to parse study plan from localStorage", error);
+        localStorage.removeItem('studyPlan');
+    }
+  }, []);
+
+  const storePlan = (subject: string, plan: PlanItem[]) => {
+      try {
+        const data: StoredStudyPlan = { subject, plan };
+        localStorage.setItem('studyPlan', JSON.stringify(data));
+      } catch (error) {
+        console.error("Failed to save study plan to localStorage", error);
+      }
+  }
 
   const handleGeneratePlan = async () => {
     if (!subject) return;
@@ -32,6 +61,7 @@ export function StudyPlanClient() {
         completedSubtopics: Array(p.subtopics.length).fill(false),
       }));
       setPlan(initializedPlan);
+      storePlan(subject, initializedPlan);
     } catch (error) {
       console.error(error);
       // Handle error display to user
@@ -46,7 +76,7 @@ export function StudyPlanClient() {
         return;
     }
     const completedSubtopics = newPlan.reduce((acc, item) => {
-        return acc + item.completedSubtopics.filter(Boolean).length;
+        return acc + (item.completedSubtopics?.filter(Boolean).length || 0);
     }, 0);
     setProgress((completedSubtopics / totalSubtopics) * 100);
   };
@@ -56,42 +86,59 @@ export function StudyPlanClient() {
     newPlan[planIndex].completedSubtopics[subtopicIndex] = !newPlan[planIndex].completedSubtopics[subtopicIndex];
     setPlan(newPlan);
     updateProgress(newPlan);
+    storePlan(subject, newPlan);
   };
   
   const handleGetMaterials = (topic: string) => {
     const query = encodeURIComponent(`study materials for ${topic}`);
     window.open(`https://www.google.com/search?q=${query}`, '_blank');
   };
+  
+  const handleResetPlan = () => {
+    setSubject('');
+    setPlan([]);
+    setProgress(0);
+    try {
+      localStorage.removeItem('studyPlan');
+    } catch (error) {
+       console.error("Failed to remove study plan from localStorage", error);
+    }
+  }
 
   return (
     <div className="space-y-6">
-      <Card>
-        <CardHeader>
-          <CardTitle className="font-headline">Generate Your Study Plan</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="flex w-full max-w-lg items-center space-x-2">
-            <Input
-              placeholder="e.g., Quantum Physics, React Hooks"
-              value={subject}
-              onChange={(e) => setSubject(e.target.value)}
-              onKeyDown={(e) => e.key === 'Enter' && handleGeneratePlan()}
-            />
-            <Button onClick={handleGeneratePlan} disabled={isLoading || !subject}>
-              {isLoading ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              ) : (
-                'Generate Plan'
-              )}
-            </Button>
-          </div>
-        </CardContent>
-      </Card>
+      {!plan.length && (
+        <Card>
+            <CardHeader>
+            <CardTitle className="font-headline">Generate Your Study Plan</CardTitle>
+            </CardHeader>
+            <CardContent>
+            <div className="flex w-full max-w-lg items-center space-x-2">
+                <Input
+                placeholder="e.g., Quantum Physics, React Hooks"
+                value={subject}
+                onChange={(e) => setSubject(e.target.value)}
+                onKeyDown={(e) => e.key === 'Enter' && handleGeneratePlan()}
+                />
+                <Button onClick={handleGeneratePlan} disabled={isLoading || !subject}>
+                {isLoading ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                    'Generate Plan'
+                )}
+                </Button>
+            </div>
+            </CardContent>
+        </Card>
+      )}
 
       {plan.length > 0 && (
         <div className="space-y-4">
           <div className="space-y-2">
-            <h2 className="text-2xl font-bold tracking-tight font-headline">Your Study Plan for "{subject}"</h2>
+            <div className="flex justify-between items-center">
+                <h2 className="text-2xl font-bold tracking-tight font-headline">Your Study Plan for "{subject}"</h2>
+                <Button onClick={handleResetPlan} variant="outline">Start New Plan</Button>
+            </div>
             <div className="flex items-center gap-4">
                 <Progress value={progress} className="w-[60%]" />
                 <span className="text-sm font-medium text-muted-foreground">{Math.round(progress)}% Complete</span>
@@ -112,7 +159,7 @@ export function StudyPlanClient() {
                       <div key={subtopicIndex} className="flex items-center space-x-3">
                         <Checkbox
                           id={`subtopic-${planIndex}-${subtopicIndex}`}
-                          checked={item.completedSubtopics[subtopicIndex]}
+                          checked={item.completedSubtopics?.[subtopicIndex] || false}
                           onCheckedChange={() => handleSubtopicToggle(planIndex, subtopicIndex)}
                         />
                         <label
