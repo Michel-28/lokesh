@@ -1,0 +1,99 @@
+'use server';
+
+/**
+ * @fileOverview AI-powered coding practice flow.
+ *
+ * - getCodingPracticeChallenge - A function that generates a coding challenge and evaluates the user's solution.
+ * - CodingPracticeInput - The input type for the getCodingPracticeChallenge function.
+ * - CodingPracticeOutput - The return type for the getCodingPracticeChallenge function.
+ */
+
+import {ai} from '@/ai/genkit';
+import {z} from 'genkit';
+
+export const CodingPracticeInputSchema = z.object({
+  language: z.string().describe('The programming language for the challenge.'),
+  difficulty: z.enum(['Beginner', 'Intermediate', 'Advanced']).describe('The difficulty of the challenge'),
+});
+export type CodingPracticeInput = z.infer<typeof CodingPracticeInputSchema>;
+
+export const CodingPracticeChallengeSchema = z.object({
+  title: z.string().describe('A short, descriptive title for the challenge.'),
+  question: z.string().describe('The programming challenge question or problem statement.'),
+  boilerplate: z.string().describe('Boilerplate code for the user to start with.'),
+});
+export type CodingPracticeChallenge = z.infer<typeof CodingPracticeChallengeSchema>;
+
+export async function getCodingPracticeChallenge(input: CodingPracticeInput): Promise<CodingPracticeChallenge> {
+  return codingChallengeGeneratorFlow(input);
+}
+
+const codingChallengeGeneratorFlow = ai.defineFlow(
+  {
+    name: 'codingChallengeGeneratorFlow',
+    inputSchema: CodingPracticeInputSchema,
+    outputSchema: CodingPracticeChallengeSchema,
+  },
+  async (input) => {
+    const { output } = await ai.generate({
+      prompt: `You are a programming instructor. Generate a coding challenge for the following language and difficulty.
+
+Language: ${input.language}
+Difficulty: ${input.difficulty}
+
+Provide a title, a clear problem statement, and some boilerplate code to help the user get started.
+The question should be a classic computer science problem appropriate for the specified language and difficulty level.
+Do not include the solution in the boilerplate code, but you can include function/method stubs.
+`,
+      output: {
+        schema: CodingPracticeChallengeSchema,
+      },
+    });
+    return output!;
+  }
+);
+
+
+export const CodeEvaluationInputSchema = z.object({
+    language: z.string().describe('The programming language of the code.'),
+    question: z.string().describe('The original question or problem statement.'),
+    code: z.string().describe('The user\'s code solution.'),
+});
+export type CodeEvaluationInput = z.infer<typeof CodeEvaluationInputSchema>;
+
+export const CodeEvaluationOutputSchema = z.object({
+    feedback: z.string().describe('Constructive feedback on the user\'s code. This should cover correctness, efficiency, and style.'),
+    output: z.string().describe('The simulated output of the code if it were run. Mention that this is a simulation.'),
+});
+export type CodeEvaluationOutput = z.infer<typeof CodeEvaluationOutputSchema>;
+
+
+export async function evaluateCode(input: CodeEvaluationInput): Promise<CodeEvaluationOutput> {
+    return codeEvaluatorFlow(input);
+}
+
+
+const codeEvaluatorFlow = ai.defineFlow({
+    name: 'codeEvaluatorFlow',
+    inputSchema: CodeEvaluationInputSchema,
+    outputSchema: CodeEvaluationOutputSchema,
+}, async (input) => {
+    const { output } = await ai.generate({
+        prompt: `You are a programming expert and code reviewer. The user was given the following challenge in ${input.language}:
+---
+${input.question}
+---
+
+Here is the user's code solution:
+---
+${input.code}
+---
+
+Please evaluate the code. Provide constructive feedback on correctness, code quality, style, and potential improvements. 
+Also, provide a simulated output as if the code were executed with a sample test case. Make it clear that the output is a simulation.`,
+        output: {
+            schema: CodeEvaluationOutputSchema,
+        },
+    });
+    return output!;
+});

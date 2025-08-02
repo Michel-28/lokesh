@@ -1,5 +1,5 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Bot, BookOpen, FileQuestion, FileText, Mic, ClipboardList } from 'lucide-react';
+import { Bot, BookOpen, FileQuestion, FileText, Mic, ClipboardList, Code } from 'lucide-react';
 import Link from 'next/link';
 
 const features = [
@@ -23,6 +23,12 @@ const features = [
     icon: ClipboardList,
     href: '/study-plan',
     color: 'text-yellow-500',
+  },
+    {
+    title: 'Coding Practice',
+    description: 'Practice coding challenges in various languages.',
+    icon: Code,
+    href: '/coding-practice',
   },
   {
     title: 'Build Your Resume',

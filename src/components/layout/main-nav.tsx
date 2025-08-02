@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Bot, BookOpen, FileQuestion, FileText, LayoutDashboard, Mic, ClipboardList } from "lucide-react";
+import { Bot, BookOpen, FileQuestion, FileText, LayoutDashboard, Mic, ClipboardList, Code } from "lucide-react";
 
 import {
   SidebarProvider,
@@ -23,6 +23,7 @@ const menuItems = [
   { href: "/study-plan", label: "Study Plan", icon: ClipboardList },
   { href: "/resume", label: "Resume", icon: FileText },
   { href: "/resources", label: "Resources", icon: BookOpen },
+  { href: "/coding-practice", label: "Coding Practice", icon: Code },
   { href: "/ai-bot", label: "AI Bot", icon: Bot },
 ];
 
