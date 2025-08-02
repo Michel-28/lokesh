@@ -6,7 +6,7 @@ import { textToSpeech } from '@/ai/flows/ai-tts';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Textarea } from '@/components/ui/textarea';
-import { Loader2, Sparkles, AlertTriangle, Video, VideoOff } from 'lucide-react';
+import { Loader2, Sparkles, Video, VideoOff } from 'lucide-react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
@@ -121,22 +121,23 @@ export function VideoInterviewClient() {
                 <CardDescription>Look at the camera and practice your answer.</CardDescription>
             </CardHeader>
             <CardContent>
-                <div className="relative aspect-video bg-muted rounded-md overflow-hidden">
+                <div className="relative aspect-video bg-muted rounded-md overflow-hidden flex items-center justify-center">
                     <video ref={videoRef} className="w-full h-full object-cover" autoPlay muted playsInline />
-                    {hasCameraPermission === false && (
-                         <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/50 text-white p-4">
-                            <AlertTriangle className="h-8 w-8 mb-2" />
-                            <p className="text-center font-semibold">Camera access denied.</p>
-                            <p className="text-center text-sm">Please allow camera permissions in your browser.</p>
-                         </div>
-                    )}
-                     {hasCameraPermission === null && (
+                    {hasCameraPermission === null && (
                          <div className="absolute inset-0 flex flex-col items-center justify-center bg-muted">
                             <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
-                            <p className="mt-2">Starting camera...</p>
+                            <p className="mt-2 text-sm text-muted-foreground">Requesting camera access...</p>
                          </div>
                     )}
                 </div>
+                 {hasCameraPermission === false && (
+                    <Alert variant="destructive" className="mt-4">
+                      <AlertTitle>Camera Access Denied</AlertTitle>
+                      <AlertDescription>
+                        Please enable camera permissions in your browser settings to use this feature.
+                      </AlertDescription>
+                    </Alert>
+                  )}
                  <div className="mt-4 flex justify-center gap-2">
                     <Button onClick={toggleCamera} variant="outline" size="icon" disabled={!hasCameraPermission}>
                         {isCameraOn ? <Video /> : <VideoOff />}

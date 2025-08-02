@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Bot, BookOpen, FileQuestion, FileText, LayoutDashboard, Mic, ClipboardList, Code } from "lucide-react";
+import { Bot, BookOpen, FileQuestion, FileText, LayoutDashboard, Mic, ClipboardList, Code, Video } from "lucide-react";
 
 import {
   SidebarProvider,
