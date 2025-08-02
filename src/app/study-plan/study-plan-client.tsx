@@ -10,6 +10,7 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/
 import { Checkbox } from '@/components/ui/checkbox';
 import { Progress } from '@/components/ui/progress';
 import { Loader2, BookOpen, CalendarDays } from 'lucide-react';
+import { Label } from '@/components/ui/label';
 
 type PlanItem = StudyPlanOutput['plan'][0] & {
   completedSubtopics: boolean[];
@@ -22,6 +23,8 @@ type StoredStudyPlan = {
 
 export function StudyPlanClient() {
   const [subject, setSubject] = useState('');
+  const [duration, setDuration] = useState('2 weeks');
+  const [hoursPerDay, setHoursPerDay] = useState('2');
   const [plan, setPlan] = useState<PlanItem[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [progress, setProgress] = useState(0);
@@ -52,12 +55,16 @@ export function StudyPlanClient() {
   }
 
   const handleGeneratePlan = async () => {
-    if (!subject) return;
+    const dailyHours = parseFloat(hoursPerDay);
+    if (!subject || !duration || isNaN(dailyHours) || dailyHours <= 0) {
+        // You might want to add some user-facing validation feedback here
+        return;
+    };
     setIsLoading(true);
     setPlan([]);
     setProgress(0);
     try {
-      const result = await getStudyPlan({ subject });
+      const result = await getStudyPlan({ subject, duration, hoursPerDay: dailyHours });
       const initializedPlan = result.plan.map(p => ({
         ...p,
         completedSubtopics: Array(p.subtopics.length).fill(false),
@@ -113,22 +120,45 @@ export function StudyPlanClient() {
             <CardHeader>
             <CardTitle className="font-headline">Generate Your Study Plan</CardTitle>
             </CardHeader>
-            <CardContent>
-            <div className="flex w-full max-w-lg items-center space-x-2">
-                <Input
-                placeholder="e.g., Quantum Physics, React Hooks"
-                value={subject}
-                onChange={(e) => setSubject(e.target.value)}
-                onKeyDown={(e) => e.key === 'Enter' && handleGeneratePlan()}
-                />
-                <Button onClick={handleGeneratePlan} disabled={isLoading || !subject}>
+            <CardContent className="space-y-4">
+                <div className="space-y-2">
+                    <Label htmlFor="subject">Subject</Label>
+                    <Input
+                        id="subject"
+                        placeholder="e.g., Quantum Physics, React Hooks"
+                        value={subject}
+                        onChange={(e) => setSubject(e.target.value)}
+                    />
+                </div>
+                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                        <Label htmlFor="duration">Duration</Label>
+                         <Input
+                            id="duration"
+                            placeholder="e.g., 2 weeks"
+                            value={duration}
+                            onChange={(e) => setDuration(e.target.value)}
+                        />
+                    </div>
+                     <div className="space-y-2">
+                        <Label htmlFor="hoursPerDay">Hours per Day</Label>
+                        <Input
+                            id="hoursPerDay"
+                            type="number"
+                            placeholder="e.g., 2"
+                            value={hoursPerDay}
+                            onChange={(e) => setHoursPerDay(e.target.value)}
+                        />
+                    </div>
+                </div>
+
+                <Button onClick={handleGeneratePlan} disabled={isLoading || !subject || !duration || !hoursPerDay}>
                 {isLoading ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
                 ) : (
                     'Generate Plan'
                 )}
                 </Button>
-            </div>
             </CardContent>
         </Card>
       )}

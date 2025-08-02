@@ -13,6 +13,8 @@ import {z} from 'genkit';
 
 const StudyPlanInputSchema = z.object({
   subject: z.string().describe('The subject for which to generate a study plan.'),
+  duration: z.string().describe('The total duration of the study plan (e.g., "2 weeks", "1 month").'),
+  hoursPerDay: z.number().describe('The number of hours the user can study per day.'),
 });
 export type StudyPlanInput = z.infer<typeof StudyPlanInputSchema>;
 
@@ -38,11 +40,13 @@ const studyPlanPrompt = ai.definePrompt({
   output: {schema: StudyPlanOutputSchema},
   prompt: `You are an expert academic advisor. Create a detailed, day-by-day study plan for the following subject: {{{subject}}}.
 
-  Break the subject down into a schedule where each day has a specific topic and a set of sub-topics or tasks.
-  For each day, provide a brief description of the topic.
-  
-  The plan should be comprehensive and easy to follow for a beginner, spanning a reasonable number of days (e.g., 7-14 days for a focused topic).
-  `,
+The user wants a plan that spans {{{duration}}} and they can study for {{{hoursPerDay}}} hours per day.
+
+Break the subject down into a schedule where each day has a specific topic and a set of sub-topics or tasks that can reasonably be covered in the specified time.
+For each day, provide a brief description of the topic.
+
+The plan should be comprehensive and easy to follow for a beginner.
+`,
 });
 
 const studyPlanFlow = ai.defineFlow(
